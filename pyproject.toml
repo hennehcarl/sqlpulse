@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sqlpulse"
+version = "0.1.0"
+description = "Zero-dependency static SQL and zero-downtime migration footgun analyzer"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Carl Henneh" }]
+keywords = ["sql", "postgres", "migrations", "cli", "devops", "database"]
+
+[project.scripts]
+sqlpulse = "sqlpulse:main"
+
+[tool.setuptools]
+py-modules = ["sqlpulse"]
