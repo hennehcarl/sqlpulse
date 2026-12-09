@@ -1,11 +1,5 @@
 name: CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
+on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -14,18 +8,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run smoke tests
-        run: |
-          python3 -c '
-          import subprocess, tempfile
-          from pathlib import Path
-
-          with tempfile.TemporaryDirectory() as d:
-              clean = Path(d) / "ok.sql"
-              clean.write_text("CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ok ON items(id);\n")
-              assert subprocess.run(["python3", "sqlpulse.py", str(clean)]).returncode == 0
-
-              bad = Path(d) / "bad.sql"
-              bad.write_text("DELETE FROM users;\n")
-              assert subprocess.run(["python3", "sqlpulse.py", str(bad)]).returncode == 1
-          '
+      - run: python3 -c 'import subprocess, tempfile; from pathlib import Path; d = Path(tempfile.mkdtemp()); (d / "ok.sql").write_text("CREATE INDEX CONCURRENTLY idx_a ON t(a);\n"); assert subprocess.run(["python3", "sqlpulse.py", str(d / "ok.sql")]).returncode == 0; (d / "bad.sql").write_text("DELETE FROM t;\n"); assert subprocess.run(["python3", "sqlpulse.py", str(d / "bad.sql")]).returncode == 1'
